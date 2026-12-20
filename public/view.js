@@ -1,6 +1,21 @@
 import * as T from './vendor/three.module.min.js';
 import {LENGTH,WIDTH,random} from './sim.js';
 
+const terrainColumns=[-134,-99,-69,-49,-34,-23,-15,-9,-6,-5.7,0,5.7,6,9,15,23,34,49,69,99,134];
+
+function groundHeight(track,x,s){
+  const row=Math.floor(s/4)*4, v=(s-row)/4;
+  const near=track.center(row), far=track.center(row+4);
+  const offset=x-near-(far-near)*v;
+  const right=terrainColumns.findIndex(column=>column>=offset);
+  if(right<=0) return track.height(x,s);
+  const a=terrainColumns[right-1], b=terrainColumns[right];
+  const u=(offset-a)/(b-a);
+  const h0=track.height(near+a,row), h1=track.height(near+b,row);
+  const h2=track.height(far+a,row+4), h3=track.height(far+b,row+4);
+  return u+v<=1 ? h0+(h1-h0)*u+(h2-h0)*v : h3+(h2-h3)*(1-u)+(h1-h3)*(1-v);
+}
+
 const color = value => new T.Color(value);
 const flat = (value, extra={}) => new T.MeshLambertMaterial({color:value, flatShading:true, ...extra});
 const addMesh = (parent, geometry, material, x=0,y=0,z=0) => {
@@ -24,7 +39,7 @@ function stage(track) {
   const group=new T.Group();
   const {biome,center,height,altitude,seed}=track;
   const rand=random(seed^0x40cc75b0);
-  const columns=[-134,-99,-69,-49,-34,-23,-15,-9,-6,-5.7,0,5.7,6,9,15,23,34,49,69,99,134];
+  const columns=terrainColumns;
   const points=[], colors=[], indices=[];
   const base=color(biome.ground);
   for(let s=-48,row=0;s<=LENGTH+64;s+=4,row++){
@@ -67,7 +82,8 @@ function stage(track) {
 }
 
 function decorate(group,track,rand){
-  const {biome,center,height,heading}=track;
+  const {biome,center,heading}=track;
+  const height=(x,s)=>groundHeight(track,x,s);
   const snow=biome.region==='FROST PASS', field=biome.region==='GOLDEN VALLEY';
   const trees=[], trunks=[], rocks=[], posts=[], reflectors=[];
   for(let s=-20;s<LENGTH+44;s+=field?10:4){
@@ -154,7 +170,9 @@ function gate(group,track,s,label){
     for(let y=0;y<2;y++) for(let x=0;x<3;x++) if((x+y)%2===0) ctx.fillRect(left+x*20,13+y*20,20,20);
   }
   const map=new T.CanvasTexture(canvas); map.colorSpace=T.SRGBColorSpace;
-  addMesh(gate,new T.PlaneGeometry(11.9,.92),new T.MeshBasicMaterial({map,side:T.DoubleSide}),0,4.84,.13);
+  const sign=new T.MeshBasicMaterial({map});
+  addMesh(gate,new T.PlaneGeometry(11.9,.92),sign,0,4.84,.13);
+  addMesh(gate,new T.PlaneGeometry(11.9,.92),sign,0,4.84,-.13).rotation.y=Math.PI;
   for(let n=0;n<14;n++){
     box(gate,n%2===0?yellow:dark,.78,.02,.4,-5.1+n*.78,.104,0);
   }
@@ -286,7 +304,8 @@ export function createView(canvas){
     resetCamera(){snap=true;},
     render(state,menu,dt){
       const {x,s,yaw,speed,side,steer}=state;
-      const height=route.height(x,s);
+      const height=Math.abs(x-route.center(s))*Math.cos(route.heading(s))<WIDTH/2
+        ? route.altitude(s)+.055 : groundHeight(route,x,s);
       const gap=(route.height(x+Math.sin(yaw)*1.2,s+Math.cos(yaw)*1.2)-route.height(x-Math.sin(yaw)*1.2,s-Math.cos(yaw)*1.2))/2.4;
       model.group.position.set(x,height+.02,-s);
       model.group.rotation.set(gap,-yaw,0,'YXZ');
@@ -318,9 +337,9 @@ export function createView(canvas){
       renderer.render(scene,camera);
       if(!menu && dt>0 && dt<.15){
         elapsedWindow+=dt;
-        if(dt>.034) slowFrames++;
-        if(elapsedWindow>4){
-          if(slowFrames>74 && ratio>.85){ratio=.85;resize();}
+        if(dt>.034) slowFrames+=dt;
+        if(elapsedWindow>3){
+          if(slowFrames>2 && ratio>.85){ratio=.85;resize();}
           slowFrames=0;
           elapsedWindow=0;
         }
