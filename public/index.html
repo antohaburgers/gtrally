@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#181c17">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="GT Rally — браузерное 3D-ралли. Три автомобиля, три биома и процедурные трассы.">
+  <title>GT RALLY</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+  <canvas id="world" aria-hidden="true"></canvas>
+  <main>
+    <div id="garage">
+      <header class="mast">
+        <a class="brand" href="./" aria-label="GT Rally"><img src="./icon.svg" width="38" height="38" alt=""><span>GT<span class="accent">R</span></span></a>
+        <span class="mast-title">RALLY / TEAM GARAGE</span>
+      </header>
+      <section class="intro">
+        <p class="eyebrow"><span class="stripe"></span> РАЛЛИ НА ВРЕМЯ</p>
+        <h1>GT <em>RALLY</em></h1>
+        <p class="lead">Три машины. Три биома.<br>Твой лучший заезд.</p>
+      </section>
+      <aside class="stage-label">
+        <span>СПЕЦУЧАСТОК</span>
+        <strong id="region">PINE RIDGE</strong>
+        <span><span id="length">1,87 км</span> <b> / </b> <span id="surface">Гравий / грязь</span></span>
+      </aside>
+      <section class="setup" aria-label="Настройки заезда">
+        <div class="choice">
+          <h2>Автомобиль</h2>
+          <div class="selectors" id="cars" aria-label="Автомобиль"></div>
+          <div class="spec" id="spec"></div>
+        </div>
+        <div class="choice">
+          <h2>Биом</h2>
+          <div class="selectors" id="biomes" aria-label="Биом"></div>
+          <div class="seed">
+            <label for="seed">SEED</label>
+            <input id="seed" inputmode="numeric" pattern="[0-9]*" maxlength="10" value="1507" aria-label="Код трассы">
+            <button type="button" class="icon" id="shuffle" aria-label="Сгенерировать новую трассу" title="Новая трасса">↻</button>
+          </div>
+        </div>
+        <div class="launch">
+          <button type="button" class="primary" id="start">Начать заезд <span aria-hidden="true">→</span></button>
+          <div id="garage-best" class="spec">Личный рекорд —</div>
+        </div>
+      </section>
+      <footer class="garage-footer"><span>WASD / ↑ ↓ ← →</span><span>ПРОБЕЛ — РУЧНИК</span><span>ESC — ПАУЗА</span></footer>
+    </div>
+
+    <section id="hud" aria-label="Заезд" hidden>
+      <div class="hud-top">
+        <div class="hud-card"><span>ВРЕМЯ</span><strong id="clock">00:00.000</strong></div>
+        <div class="hud-progress"><label for="progress" id="checkpoint">СТАРТ</label><progress id="progress" max="1" value="0"></progress></div>
+        <button class="hud-card icon" id="pause" aria-label="Пауза">Ⅱ</button>
+      </div>
+      <div class="hud-speed"><span id="speed">0</span><small>КМ/Ч</small><span class="surface" id="hud-surface"></span></div>
+      <div id="countdown" aria-live="polite"></div>
+      <div class="touch">
+        <div class="touch-side">
+          <button type="button" data-control="left" aria-label="Влево">‹</button>
+          <button type="button" data-control="right" aria-label="Вправо">›</button>
+        </div>
+        <div class="touch-side">
+          <button type="button" data-control="hand" aria-label="Ручник">H</button>
+          <button type="button" data-control="brake" aria-label="Тормоз и задний ход">−</button>
+          <button type="button" data-control="gas" aria-label="Газ">↑</button>
+        </div>
+      </div>
+    </section>
+
+    <dialog id="panel" aria-labelledby="panel-title">
+      <p class="eyebrow"><span class="stripe"></span><span id="panel-kicker"></span></p>
+      <h2 id="panel-title"></h2>
+      <p id="panel-detail"></p>
+      <div class="panel-actions">
+        <button type="button" id="panel-primary" class="primary"></button>
+        <button type="button" id="panel-secondary">В гараж</button>
+      </div>
+    </dialog>
+    <div id="rotate" aria-hidden="true"><span>↻</span> Поверните телефон для заезда</div>
+    <p id="error" role="alert" hidden></p>
+  </main>
+</body>
+</html>

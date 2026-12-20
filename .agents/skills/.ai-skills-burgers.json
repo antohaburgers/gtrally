@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "skills": {
+    "efficient-coding": {
+      "commit": "a28f507896533ef2d2b892048c7a67f1aaa8a765",
+      "files": {
+        "SKILL.md": "77f0e22f0252ad0f05e81034a01408ddf03c8854b1c2102c556d7a046f7fb91a"
+      },
+      "version": "0.1.0"
+    },
+    "game-development": {
+      "commit": "a28f507896533ef2d2b892048c7a67f1aaa8a765",
+      "files": {
+        "SKILL.md": "63928ecfab662e3d96570208f8ccbc32e73b5b7c9f1016ffc7d684f65f471709",
+        "references/open-resources.md": "4ca429fd5b1789b8eb9240c7d5eb448ef191d91e0851f61998f670bb979ad0e7"
+      },
+      "version": "0.1.0"
+    },
+    "github-deploy": {
+      "commit": "a28f507896533ef2d2b892048c7a67f1aaa8a765",
+      "files": {
+        "SKILL.md": "1f058fce1adfbd1ebae43fc0513b8c9c8036cfec74640d47d0645277d78ad361"
+      },
+      "version": "0.1.0"
+    },
+    "ios-optimization": {
+      "commit": "a28f507896533ef2d2b892048c7a67f1aaa8a765",
+      "files": {
+        "SKILL.md": "486b793d8228ae71887d73666fac60486e63469362d50abcb9b27cf14f3e2b3a"
+      },
+      "version": "0.1.0"
+    },
+    "open-source-research": {
+      "commit": "a28f507896533ef2d2b892048c7a67f1aaa8a765",
+      "files": {
+        "SKILL.md": "7553be8168e5844033a74c9d4f3f297050d759d06e353502beb3a7197803e674",
+        "references/open-resources.md": "861a6b52cc8ea9f4f2dd6411e433586353b4e1157cc086a8cb1c0a423f6ec240"
+      },
+      "version": "0.1.0"
+    },
+    "procedural-world": {
+      "commit": "a28f507896533ef2d2b892048c7a67f1aaa8a765",
+      "files": {
+        "SKILL.md": "630f8d9ecce2c00cc8fd001325edbaf73e0c89375f9cc8451a2e0f3669bdda70",
+        "references/open-resources.md": "7da8f4314623000cfdcf510e70b8cf34266eeb8febf3c5ed39af25ae37c4a138"
+      },
+      "version": "0.1.0"
+    },
+    "pwa-development": {
+      "commit": "a28f507896533ef2d2b892048c7a67f1aaa8a765",
+      "files": {
+        "SKILL.md": "56813b58845e9a6a72a97c6852c952a6df6865aaa9b2198692e384fc039c646b",
+        "references/open-resources.md": "b36473135be5ca1653379ab4f4a9ddf69e0965013520864621d3e457db88c33a"
+      },
+      "version": "0.1.0"
+    },
+    "quality-control": {
+      "commit": "a28f507896533ef2d2b892048c7a67f1aaa8a765",
+      "files": {
+        "SKILL.md": "0f5dbc979d97893c47251d7734e78a9f8cff85eabf0e1b0eea22e94b8548ae93"
+      },
+      "version": "0.1.0"
+    },
+    "threejs-graphics": {
+      "commit": "a28f507896533ef2d2b892048c7a67f1aaa8a765",
+      "files": {
+        "SKILL.md": "142bae4d3199afb797f5d903b6e11181fd6f09a752fe87a606e12c6a1267bac4",
+        "references/open-resources.md": "933005e0c8631a265cb31a158140d00c4bd366c2b89d0c7a8bc05f044307d66b"
+      },
+      "version": "0.1.0"
+    },
+    "ui-ux-design": {
+      "commit": "a28f507896533ef2d2b892048c7a67f1aaa8a765",
+      "files": {
+        "SKILL.md": "684106c6c9077af62b6daa7a4e367144126824ac3185be1862a7ad3f09580881",
+        "references/open-resources.md": "051c57d9aff5190e7ef01d8f3d821563e30bde4f219be77833635f9b71346c16"
+      },
+      "version": "0.1.0"
+    },
+    "vehicle-physics": {
+      "commit": "a28f507896533ef2d2b892048c7a67f1aaa8a765",
+      "files": {
+        "SKILL.md": "5f8b94464737f5127302f4c8e0906c76cb19c2776240044190c2ef0e46b498cb",
+        "references/open-resources.md": "a1103da01d668be8ef053b62283137958b6647d57d24225c8ac4570b423ecd33"
+      },
+      "version": "0.1.0"
+    }
+  }
+}
