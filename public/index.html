@@ -63,15 +63,13 @@
       </div>
       <div class="hud-speed"><span id="speed">0</span><small>КМ/Ч</small><span class="surface" id="hud-surface"></span></div>
       <div id="countdown" aria-live="polite"></div>
-      <div class="touch">
-        <div class="touch-side">
-          <button type="button" data-control="left" aria-label="Влево">‹</button>
-          <button type="button" data-control="right" aria-label="Вправо">›</button>
-        </div>
-        <div class="touch-side">
+      <div class="touch" id="touch">
+        <div id="steering-zone" aria-hidden="true"><span>‹ РУЛЬ ›</span></div>
+        <div id="steering-circle" hidden aria-hidden="true"><span id="steering-knob"></span></div>
+        <div class="pedals">
           <button type="button" data-control="hand" aria-label="Ручник">H</button>
           <button type="button" data-control="brake" aria-label="Тормоз и задний ход">−</button>
-          <button type="button" data-control="gas" aria-label="Газ">↑</button>
+          <button type="button" data-control="gas" aria-label="Газ, проведите вверх для увеличения тяги">↑</button>
         </div>
       </div>
     </section>

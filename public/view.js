@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {LENGTH,WIDTH,random} from './sim.js';
+import {LENGTH,WIDTH,random,clamp} from './sim.js';
 
 const terrainColumns=[-134,-99,-69,-49,-34,-23,-15,-9,-6,-5.7,0,5.7,6,9,15,23,34,49,69,99,134];
 
@@ -239,7 +239,7 @@ function carModel(car){
       const spoke=box(axle,guard,.025,.085,.043,x>0?.181:-.181,Math.cos(i*1.257)*.145,Math.sin(i*1.257)*.145);
       spoke.rotation.x=i*1.257;
     }
-    wheels.push({pivot,axle,front:z<0});
+    wheels.push({pivot,axle,front:z<0,index:(z<0?0:2)+Number(x>0)});
   }
   const shadow=addMesh(group,new T.CircleGeometry(1,20),new T.MeshBasicMaterial({color:0x211d16,transparent:true,opacity:.27,depthWrite:false}),0,.043,0);
   shadow.rotation.x=-Math.PI/2;
@@ -271,8 +271,8 @@ export function createView(canvas){
   scene.add(sun);
   const camera=new T.PerspectiveCamera(54,1,.25,240);
   let environment, model, route, ratio=1.25, elapsedWindow=0, slowFrames=0;
-  let snap=true;
-  const target=new T.Vector3(), position=new T.Vector3();
+  let snap=true, cameraHeading=0;
+  const target=new T.Vector3(), look=new T.Vector3(), position=new T.Vector3();
 
   function resize(){
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,ratio));
@@ -306,13 +306,15 @@ export function createView(canvas){
       const {x,s,yaw,speed,side,steer}=state;
       const height=Math.abs(x-route.center(s))*Math.cos(route.heading(s))<WIDTH/2
         ? route.altitude(s)+.055 : groundHeight(route,x,s);
-      const gap=(route.height(x+Math.sin(yaw)*1.2,s+Math.cos(yaw)*1.2)-route.height(x-Math.sin(yaw)*1.2,s-Math.cos(yaw)*1.2))/2.4;
-      model.group.position.set(x,height+.02,-s);
-      model.group.rotation.set(gap,-yaw,0,'YXZ');
-      model.shell.rotation.z=-steer*Math.min(Math.abs(speed)*.0028,.095);
+      const pitch=menu?(route.height(x+Math.sin(yaw)*1.2,s+Math.cos(yaw)*1.2)
+        -route.height(x-Math.sin(yaw)*1.2,s-Math.cos(yaw)*1.2))/2.4:state.pitch;
+      model.group.position.set(x,(menu?height:state.ride+.055)+.02,-s);
+      model.group.rotation.set(pitch,-yaw,menu?0:state.roll,'YXZ');
       for(const wheel of model.wheels){
-        wheel.axle.rotation.x-=speed*dt/.375;
-        if(wheel.front) wheel.pivot.rotation.y=-steer*.36;
+        wheel.pivot.position.y=.375+(state.contacts?.[wheel.index].travel??0);
+        const wheelSpeed=state.contacts?.[wheel.index].locked?0:speed;
+        wheel.axle.rotation.x-=wheelSpeed*dt/.375;
+        if(wheel.front) wheel.pivot.rotation.y=-(state.steerAngle??steer*.36);
       }
       if(menu){
         camera.fov=49;
@@ -323,16 +325,30 @@ export function createView(canvas){
         target.set(x,height+.83,-s);
       }else{
         camera.clearViewOffset();
-        camera.fov=54+Math.min(Math.abs(speed)*.27,11);
-        const heading=yaw-Math.atan2(side,Math.max(5,Math.abs(speed)))*.21;
-        position.set(x-Math.sin(heading)*8,height+3.45,-s+Math.cos(heading)*8);
+        const blend=1-Math.exp(-dt*5);
+        const slip=Math.atan2(side,Math.max(5,Math.abs(speed)));
+        const desired=yaw+clamp(slip,-.65,.65)*.51;
+        const delta=desired-cameraHeading;
+        cameraHeading=snap?desired:cameraHeading+Math.atan2(Math.sin(delta),Math.cos(delta))*blend;
+        const pace=Math.max(0,speed), pullback=8+Math.min(pace*.05,1.8);
+        const peek=6+Math.min(pace*.32,9);
+        camera.fov+=(56+Math.min(pace*.32,12)-camera.fov)*(snap?1:blend);
+        position.set(x-Math.sin(cameraHeading)*pullback,height+3.6,-s+Math.cos(cameraHeading)*pullback);
         position.y=Math.max(position.y,route.height(position.x,-position.z)+2.5);
-        target.set(x+Math.sin(heading)*7,height+1.12,-s-Math.cos(heading)*7);
+        target.set(x+Math.sin(cameraHeading)*peek,height+1.12,-s-Math.cos(cameraHeading)*peek);
+        if(pace>4 && Math.abs(x-route.center(s))<WIDTH*.65 && Math.cos(cameraHeading-route.heading(s))>.6){
+          const ahead=s+Math.cos(cameraHeading)*peek;
+          target.x+=(route.center(ahead)-target.x)*.29;
+          target.y+=(route.altitude(ahead)-height)*.35;
+        }
       }
       camera.updateProjectionMatrix();
-      if(menu||snap) camera.position.copy(position);
-      else camera.position.lerp(position,1-Math.exp(-dt*9));
-      camera.lookAt(target);
+      if(menu||snap){camera.position.copy(position);look.copy(target);}
+      else{
+        camera.position.lerp(position,1-Math.exp(-dt*9));
+        look.lerp(target,1-Math.exp(-dt*8));
+      }
+      camera.lookAt(look);
       snap=false;
       renderer.render(scene,camera);
       if(!menu && dt>0 && dt<.15){

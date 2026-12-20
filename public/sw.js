@@ -1,7 +1,7 @@
 const PREFIX='gt-rally-shell-';
-const CACHE=PREFIX+'2';
+const CACHE=PREFIX+'3';
 const SHELL=[
-  './','./index.html','./style.css','./game.js','./sim.js','./view.js',
+  './','./index.html','./style.css','./game.js','./sim.js','./view.js','./touch.js',
   './vendor/three.module.min.js','./vendor/simplex-noise.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png',
 ];
 self.addEventListener('install',event=>{

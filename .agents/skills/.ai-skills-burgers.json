@@ -61,6 +61,13 @@
       },
       "version": "0.1.0"
     },
+    "smart-debugging": {
+      "commit": "a28f507896533ef2d2b892048c7a67f1aaa8a765",
+      "files": {
+        "SKILL.md": "1f193b53c4b9bd7a75810a96cfb32d8666e5b83a130d1045f06d7a866b245837"
+      },
+      "version": "0.1.0"
+    },
     "threejs-graphics": {
       "commit": "a28f507896533ef2d2b892048c7a67f1aaa8a765",
       "files": {

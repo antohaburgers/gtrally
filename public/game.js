@@ -1,18 +1,20 @@
 import {cars,biomes,makeTrack,spawn,drive,LENGTH,STEP,WIDTH,clamp} from './sim.js';
 import {createView} from './view.js';
+import {bindTouchControls} from './touch.js';
 
 const byId=id=>document.getElementById(id);
 const garage=byId('garage'), hud=byId('hud'), dialog=byId('panel');
 const seedInput=byId('seed'), canvas=byId('world');
 const status={clock:byId('clock'),speed:byId('speed'),progress:byId('progress'),distance:byId('checkpoint'),surface:byId('hud-surface'),count:byId('countdown')};
 const SAVE='gt-rally:records:v1';
-const keys=new Set(), pointers=new Map();
+const keys=new Set();
 const binding={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'hand'};
 const portrait=matchMedia('(orientation: portrait) and (any-pointer: coarse)');
 const menuState={x:0,s:15,yaw:-.52,speed:0,side:0,steer:0};
 const input={};
 let view, track, state, audio, engine, engineVolume, engineFilter, noise, skidVolume;
 let car=0, biome=0, seed=1507, records=loadRecords(), mode='garage';
+const touch=bindTouchControls(byId('touch'),()=>mode==='racing'||mode==='countdown');
 let previous=0, accumulator=0, countdown=0, dirty=true, nextHud=0, mainAction;
 
 function loadRecords(){
@@ -170,7 +172,7 @@ function updateHud(){
   status.distance.textContent=state.finished?'ФИНИШ':mode==='countdown'?'СТАРТ':km(track.distance[LENGTH]-dist)+' ДО ФИНИША';
   const off=Math.abs(state.x-track.center(state.s))*Math.cos(track.heading(state.s))>WIDTH/2;
   const surfaces=[['Гравий','Грязь'],['Асфальт','Гравий'],['Снег','Лёд']];
-  status.surface.textContent=off?'Обочина':surfaces[biome][Number(track.alternate(state.s))];
+  status.surface.textContent=off?(biome===2?'Рыхлый снег':'Трава'):surfaces[biome][Number(track.alternate(state.s))];
   const count=mode==='countdown'?String(Math.ceil(countdown)):mode==='racing'&&state.elapsed<.65?'GO':'';
   if(status.count.textContent!==count) status.count.textContent=count;
 }
@@ -178,12 +180,16 @@ function updateHud(){
 function readInputs(){
   for(const name of ['left','right','gas','brake','hand']) input[name]=false;
   for(const key of keys) input[binding[key]]=true;
-  for(const button of pointers.values()) input[button.dataset.control]=true;
+  const keyboardSteer=Number(input.right)-Number(input.left);
+  input.steer=keyboardSteer||touch.values.steer;
+  input.gas=input.gas?1:touch.values.gas;
+  input.brake=input.brake?1:touch.values.brake;
+  input.hand=input.hand||Boolean(touch.values.hand);
 }
 function clearInputs(){
   keys.clear();
-  for(const button of pointers.values()) delete button.dataset.held;
-  pointers.clear();
+  touch.reset();
+  readInputs();
 }
 document.addEventListener('keydown',event=>{
   if(event.code==='Escape'){
@@ -203,23 +209,6 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden){pause();audio?.suspend().catch(()=>{});}
 });
 portrait.addEventListener('change',()=>{if(portrait.matches) pause();});
-for(const button of document.querySelectorAll('[data-control]')){
-  button.addEventListener('pointerdown',event=>{
-    if(event.button!==0) return;
-    event.preventDefault();
-    button.setPointerCapture(event.pointerId);
-    pointers.set(event.pointerId,button);
-    button.dataset.held='';
-  });
-  for(const type of ['pointerup','pointercancel','lostpointercapture']){
-    button.addEventListener(type,event=>{
-      pointers.delete(event.pointerId);
-      if(![...pointers.values()].includes(button)) delete button.dataset.held;
-    });
-  }
-  button.addEventListener('contextmenu',event=>event.preventDefault());
-}
-
 function initAudio(){
   try{
     if(!audio){
